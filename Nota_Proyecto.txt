@@ -1,0 +1,16 @@
+
+        'USER': os.environ.get('DB_USER', 'kotoduo_user'), ----> usuario de la base de datos
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'KotoduoDB2026!') ----> clave de la base de datos
+
+
+configuración de base de datos postgresql
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'kotoduo_db',
+        'USER': 'postgres',
+        'PASSWORD': 'Biaylli20070',
+        'HOST': '127.0.0.1',
+        'PORT': '5432',
+    }
+}

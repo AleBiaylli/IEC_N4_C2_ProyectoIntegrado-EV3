@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Inventario · Kotoduo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="small text-muted">Operaciones / <strong class="text-dark">Inventario</strong></div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="small text-muted">{% now "l, d \d\e F" %}</span>
+        <span class="kto-avatar">{{ usuario_actual.inicial }}</span>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="kto-eyebrow">Control de insumos</div>
+        <h1 class="fw-bold mt-1 mb-1" style="font-size: 1.9rem;">Inventario</h1>
+        <p class="mb-0" style="color: var(--kto-muted); font-size: 0.92rem;">Administra los materiales que hacen posible cada proyecto.</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if es_admin %}
+        <a href="/api/v1/insumos/exportar_csv/" class="btn btn-light border rounded-3 fw-semibold small">
+            <i class="bi bi-download me-1"></i> Exportar CSV
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-kto" data-bs-toggle="modal" data-bs-target="#modalAgregarInsumo">
+            <i class="bi bi-plus-lg me-1"></i> Agregar insumo
+        </button>
+    </div>
+</div>
+
+<div class="kto-card d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 py-3">
+    <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="d-grid place-items-center rounded-3" style="width:40px;height:40px;background:var(--kto-lavender);color:var(--kto-primary);">
+                <i class="bi bi-list-ul"></i>
+            </span>
+            <div>
+                <div class="fw-bold fs-5">{{ total_insumos }}</div>
+                <small style="color: var(--kto-muted);">Insumos registrados</small>
+            </div>
+        </div>
+        <div class="vr"></div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="d-grid place-items-center rounded-3" style="width:40px;height:40px;background:var(--kto-amber-bg);color:var(--kto-amber);">
+                <i class="bi bi-exclamation-circle"></i>
+            </span>
+            <div>
+                <div class="fw-bold fs-5">{{ insumos_criticos_count }}</div>
+                <small style="color: var(--kto-muted);">Necesitan reposición</small>
+            </div>
+        </div>
+    </div>
+    {% if insumos_criticos_count > 0 %}
+    <span class="small fw-semibold" style="color: var(--kto-amber);">
+        <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Revisa los insumos destacados
+    </span>
+    {% endif %}
+</div>
+
+<div class="kto-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <div class="kto-eyebrow">Materiales</div>
+            <h5 class="fw-bold mb-0 mt-1">Todos los insumos</h5>
+        </div>
+        <form method="GET" class="d-flex gap-2" style="max-width: 280px; width: 100%;">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar insumo...">
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="kto-eyebrow border-bottom" style="border-color: var(--kto-border) !important;">
+                    <th class="py-3">Insumo</th>
+                    <th class="py-3">Categoría</th>
+                    <th class="py-3">Stock actual</th>
+                    <th class="py-3">Nivel mínimo</th>
+                    <th class="py-3">Estado</th>
+                    <th class="py-3 text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in insumos %}
+                <tr style="border-color: var(--kto-border);">
+                    <td class="py-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="d-grid place-items-center rounded-3" style="width:36px;height:36px;background:{% if item.necesita_reposicion %}var(--kto-amber-bg);color:var(--kto-amber){% else %}var(--kto-lavender);color:var(--kto-primary){% endif %};">
+                                <i class="bi bi-box"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold" style="font-size: 0.92rem;">{{ item.nombre }}</div>
+                                <small style="color: var(--kto-muted); font-size: 0.76rem;">Actualizado {{ item.fecha_actualizacion|date:"d M Y, H:i" }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-light text-secondary border fw-medium px-3 py-2 rounded-3">{{ item.categoria }}</span></td>
+                    <td>
+                        <strong class="{% if item.necesita_reposicion %}text-warning{% endif %}">{{ item.stock_actual }}</strong>
+                        <span class="text-muted small">{{ item.unidad }}</span>
+                    </td>
+                    <td class="text-muted small">{{ item.nivel_minimo }} {{ item.unidad }}</td>
+                    <td>
+                        {% if item.necesita_reposicion %}
+                            <span class="kto-pill-amber">● Stock bajo</span>
+                        {% else %}
+                            <span class="kto-pill-green">● En stock</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-light border rounded-3 me-1" data-bs-toggle="modal" data-bs-target="#modalEditarInsumo{{ item.id }}" title="Actualizar stock">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        {% if es_admin %}
+                        <form method="POST" action="{% url 'eliminar_insumo_web' item.id %}" class="d-inline" onsubmit="return confirm('¿Eliminar {{ item.nombre }} del inventario?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-light border rounded-3 text-danger" title="Eliminar insumo">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <!-- Modal Editar Stock / Insumo -->
+                <div class="modal fade" id="modalEditarInsumo{{ item.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form method="POST" action="{% url 'editar_insumo_web' item.id %}">
+                                {% csrf_token %}
+                                <div class="modal-header border-0 pb-0">
+                                    <div>
+                                        <div class="kto-eyebrow">Kotoduo · Operaciones</div>
+                                        <h4 class="fw-bold mt-1 mb-0">Actualizar insumo</h4>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Nombre del insumo</label>
+                                        <input type="text" name="nombre" value="{{ item.nombre }}" class="form-control" {% if not es_admin %}readonly{% endif %}>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-6">
+                                            <label class="form-label fw-semibold small">Stock actual ({{ item.unidad }})</label>
+                                            <input type="number" name="stock_actual" value="{{ item.stock_actual }}" min="0" class="form-control" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label fw-semibold small">Nivel mínimo</label>
+                                            <input type="number" name="nivel_minimo" value="{{ item.nivel_minimo }}" min="0" class="form-control" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0">
+                                    <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-kto px-4">Guardar cambios <i class="bi bi-arrow-right ms-1"></i></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron insumos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top small text-muted" style="border-color: var(--kto-border) !important;">
+        <span>Mostrando <strong>{{ insumos|length }}</strong> insumos</span>
+        <span style="color: var(--kto-green);"><i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i>Los cambios quedan registrados en auditoría</span>
+    </div>
+</div>
+
+<!-- Modal Agregar Insumo (Captura 4) -->
+<div class="modal fade" id="modalAgregarInsumo" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'crear_insumo_web' %}">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <div class="kto-eyebrow">Kotoduo · Operaciones</div>
+                        <h4 class="fw-bold mt-1 mb-0">Agregar insumo</h4>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Nombre del insumo</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Ej. Tela Algodón Blanca" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Categoría</label>
+                            <select name="categoria" class="form-select">
+                                {% for val, label in categorias %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Unidad</label>
+                            <select name="unidad" class="form-select">
+                                {% for val, label in unidades %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Stock actual</label>
+                            <input type="number" name="stock_actual" value="0" min="0" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Nivel mínimo</label>
+                            <input type="number" name="nivel_minimo" value="5" min="0" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-3 small text-muted" style="background: #F6F7FB;">
+                        <i class="bi bi-info-circle me-2" style="color: var(--kto-primary);"></i>El insumo quedará disponible para el control de inventario.
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-kto px-4">Agregar insumo <i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

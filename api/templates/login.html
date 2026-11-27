@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión · Kotoduo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: #FFFFFF;
+            color: #181828;
+        }
+        .login-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+        .login-left {
+            background: #EFEBFD;
+            padding: 36px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #181828;
+            text-decoration: none;
+        }
+        .logo-k {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #6B5CE7;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+        .hero-card {
+            background: #FFFFFF;
+            border-radius: 26px;
+            padding: 36px;
+            max-width: 410px;
+            margin: 0 auto;
+            box-shadow: 0 20px 50px rgba(107, 92, 231, 0.08);
+            position: relative;
+        }
+        .hero-circle {
+            position: absolute;
+            right: -24px;
+            top: 32px;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: #ECE7FD;
+            pointer-events: none;
+        }
+        .hero-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 22px;
+        }
+        .hero-bars span {
+            width: 6px;
+            border-radius: 99px;
+            background: #9B8FF2;
+        }
+        .login-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        .login-form-box {
+            width: 100%;
+            max-width: 410px;
+        }
+        .input-kto {
+            border-radius: 12px;
+            border: 1px solid #E4E7F2;
+            padding: 12px 14px;
+            font-size: 0.94rem;
+        }
+        .input-kto:focus {
+            border-color: #6B5CE7;
+            box-shadow: 0 0 0 3px rgba(107, 92, 231, 0.14);
+        }
+        .btn-ingresar {
+            background: #6B5CE7;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 13px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .btn-ingresar:hover { background: #5949D6; color: #fff; }
+        @media (max-width: 900px) {
+            .login-wrapper { grid-template-columns: 1fr; }
+            .login-left { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+    <section class="login-left">
+        <div>
+            <a href="{% url 'home' %}" class="brand-pill">
+                <span class="logo-k">K</span>
+                <span>kotoduo</span>
+            </a>
+        </div>
+
+        <div>
+            <div class="hero-card">
+                <div class="hero-circle"></div>
+                <i class="bi bi-asterisk fs-4 mb-3 d-block" style="color: #6B5CE7;"></i>
+                <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #7C8098; text-transform: uppercase;">
+                    Ideas que toman forma
+                </div>
+                <h2 class="fw-bold mt-2 mb-0 position-relative" style="font-size: 1.95rem; line-height: 1.18;">
+                    Diseñamos.<br>Confeccionamos.<br>Hacemos.
+                </h2>
+                <div class="hero-bars">
+                    <span style="height: 16px;"></span>
+                    <span style="height: 28px;"></span>
+                    <span style="height: 14px;"></span>
+                    <span style="height: 22px;"></span>
+                    <span style="height: 12px;"></span>
+                    <span style="height: 18px;"></span>
+                    <span style="height: 26px;"></span>
+                </div>
+            </div>
+            <p class="text-center mt-4 mb-0" style="color: #6E728A; font-size: 0.9rem;">
+                Un espacio para ordenar cada proyecto,<br>cada material y cada gran idea.
+            </p>
+        </div>
+
+        <div style="font-size: 0.78rem; color: #8B8FA8;">
+            © 2026 Kotoduo · Gestión de operaciones
+        </div>
+    </section>
+
+    <section class="login-right">
+        <div class="login-form-box">
+            <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #7C8098; text-transform: uppercase;">
+                Plataforma de operaciones
+            </div>
+            <h1 class="fw-bold mt-2 mb-2" style="font-size: 2.2rem; line-height: 1.15;">
+                Qué bueno<br>tenerte de vuelta.
+            </h1>
+            <p class="mb-4" style="color: #7C8098;">Ingresa a tu espacio de trabajo.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger rounded-3 py-2 px-3 small">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login_web' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Usuario</label>
+                    <input type="text" name="username" class="form-control input-kto" placeholder="Tu usuario" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small">Contraseña</label>
+                    <input type="password" name="password" class="form-control input-kto" placeholder="Tu contraseña" required>
+                </div>
+                <button type="submit" class="btn btn-ingresar">
+                    Ingresar <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>
