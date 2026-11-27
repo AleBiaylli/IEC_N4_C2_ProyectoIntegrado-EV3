@@ -163,8 +163,8 @@ PASSWORD_HASHERS = [
 
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'BuildCorp API - Control y Alquiler de Herramientas',
-    'DESCRIPTION': 'API REST para gestión de flota de construcción, alquileres y control de morosidad.',
+    'TITLE': 'Kotoduo API - Gestión Operativa, Inventario y Trazabilidad',
+    'DESCRIPTION': 'API REST para gestión de insumos, seguimiento de proyectos y auditoría de movimientos del taller Kotoduo.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     # Evita que vistas web no pertenecientes a REST tumben el generador
