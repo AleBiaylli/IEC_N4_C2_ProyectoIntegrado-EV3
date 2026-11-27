@@ -19,6 +19,7 @@ ENRUTAMIENTO PRINCIPAL (IEC_N4_C2_BACKEND/URLS.PY) - KOTODUO
 """
 
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -51,9 +52,18 @@ admin.site.index_title = "Administración de Inventario, Proyectos y Equipo"
 
 handler404 = pagina_no_encontrada_view
 
+def health_check(request):
+    return JsonResponse({
+        "status": "ok",
+        "message": "Kotoduo backend funcionando correctamente"
+    })
+
+
 urlpatterns = [
     # Panel Django Admin
     path('admin/', admin.site.urls),
+
+    path('health/', health_check, name='health_check'),
 
     # API RESTful v1 & Documentación OpenAPI
     path('api/v1/', include('api.urls')),
